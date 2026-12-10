@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الجمعية التعاونية</title>
+<meta name="claude:search" content="موقع لإدارة جمعية تعاونية شهرية (جمعية ادخار دورية) بسهم ثابت قيمته ١٠٠ ريال واستلام بالدور على شكل هرم. المدير يضيف الأعضاء ويرتبهم ويعدل مبالغهم ويؤكد التحويلات ويرسل تذكيرات واتساب ويستخرج الكشوفات، والعضو يرى ما عليه تحويله ولمن ويرفع إثبات التحويل. واجهة عربية بشريط سماوي وهرم لترتيب الاستلام وتقويم للأشهر.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, trustworthy ledger for a circle of friends saving together
+   IDEA: the cooperative's pyramid of turns — who receives, and when
+   PICTURE: a shaded stepped pyramid on a deep teal field over a faint eight-point star lattice / member: 36-month calendar
+   COLOUR+TYPE: deep teal field, white, coral for what is still due, mint for what is paid; Readex Pro + IBM Plex Sans Arabic
+   LAYOUT: teal band with month, finding, figures and progress beside the pyramid; pill tabs; tables in soft rounded cards */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#061a1c);--ink:light-dark(#0b2a2d,#e3f1f0);--mut:light-dark(#4f6b6d,#93b3b2);--field:light-dark(#0d5c63,#0a3d42);--fink:#f2fbfa;--pri:light-dark(#0d5c63,#5cc8bd);--onpri:light-dark(#fff,#04211f);--line:light-dark(#dce9e8,#1b3f43);--soft:light-dark(#f2f8f7,#0b272a);--card:light-dark(#fff,#0a2225);--acc:#ff6b4a;--mint:#7fe0c6;--ok:light-dark(#13865a,#4fd19a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.2;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button,.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink);white-space:nowrap;font-weight:500;transition:border-color .15s,background .15s}
+button:hover,.btn:hover{border-color:var(--pri)}button:disabled{opacity:.35;cursor:default}
+button.p{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack tr:last-child{border:0}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.hero{background:var(--field);color:var(--fink);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='white' stroke-width='1.3'%3E%3Crect x='18' y='18' width='28' height='28'/%3E%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3C/g%3E%3C/svg%3E");opacity:.08;-webkit-mask-image:linear-gradient(to right,#000 10%,transparent 65%);mask-image:linear-gradient(to right,#000 10%,transparent 65%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.kick{display:flex;align-items:center;gap:10px;font-weight:600;margin:0 0 18px;font-size:15px}
+.kick svg{flex:none}
+.when{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:3px 14px;font-size:14px;margin:0 0 12px}
+.when:empty{display:none}
+.hero h1{font-size:clamp(30px,4.2vw,48px);color:#fff}
+.sub{margin:12px 0 0;font-size:15px;opacity:.82}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:16px 20px;margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.18)}
+.figs:empty{display:none}
+.figs div{display:grid;gap:2px}.figs b{font:700 clamp(21px,2.3vw,28px)/1.15 "Readex Pro",sans-serif;white-space:nowrap;color:#fff}.figs span{font-size:14px;opacity:.8}
+.meter{grid-column:1/-1;display:grid;gap:6px;font-size:13px}.meter>div{height:10px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}.meter i{display:block;height:100%;border-radius:99px;background:var(--mint);transition:width .6s}
+.pic{min-height:280px;display:flex;flex-direction:column;justify-content:center}.pic:empty{display:none}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;padding-bottom:26px}
+.pyr::after{content:"";position:absolute;bottom:2px;width:92%;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.38),transparent)}
+.tier{min-width:11em;max-width:100%;min-height:42px;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);background:linear-gradient(#fff 0 2px,#eaf6f4 2px,#c4e4df);color:#0b2a2d;padding:8px 26px;display:flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;font-size:14px;animation:rise .5s both}
+.tier:first-child{clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
+.tier b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#0d5c63;color:#fff;font-size:12px;flex:none}
+.tier.cur{background:linear-gradient(#ffd6cb 0 2px,#ff8d70 2px,#ff6b4a);color:#3a0d00;font-weight:600}.tier.cur b{background:#3a0d00}
+.tier small{opacity:.7}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.cal{display:grid;gap:8px}.yr{display:grid;grid-template-columns:3.4em repeat(12,minmax(0,1fr));gap:5px;align-items:center;font-size:13px}
+.cell{aspect-ratio:1;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;font-size:12px;position:relative}
+.cell.ok{background:var(--mint);color:#04211f}.cell.proof{background:#fff;color:#0d5c63}.cell.due{background:var(--acc);color:#3a0d00}.cell.now{outline:2px solid #fff;outline-offset:2px}
+.cell.turn::after{content:"★";position:absolute;top:-9px;inset-inline-end:-4px;font-size:15px;color:#ffd166}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:14px;opacity:.9}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:5px}
+@media(max-width:780px){.hero .wrap{grid-template-columns:1fr}.pic{min-height:0}}
+</style>
+<header class="hero band"><div class="wrap">
+  <div><p class="kick"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M11 6h8l2 6H9z" fill="#ff6b4a"/><path d="M8 14h14l2 6H6z" fill="#c4e4df"/><path d="M5 22h20l2 6H3z" fill="#fff"/></svg><span id="kick">الجمعية التعاونية</span></p><p class="when" id="when"></p><h1 id="h1">جارٍ تحميل بيانات الجمعية…</h1><p class="sub" id="sub">السهم ١٠٠ ريال · الاستلام بنظام الهرم · تبدأ براتب يناير ٢٠٢٧ لمدة ثلاث سنوات</p><div class="figs" id="figs"></div></div>
+  <div class="pic" id="pic"></div>
+</div></header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
+.tabs button{border:0;border-radius:99px;background:none;flex:none;font-weight:600;color:var(--mut);min-height:40px}
+.tabs button:hover{background:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--pri);color:var(--onpri)}
+#note:not(:empty){background:color-mix(in srgb,var(--acc) 10%,var(--bg));padding:10px max(5vw,16px);font-size:14px}
+</style>
+<nav class="tabs" id="tabs" hidden><div class="wrap">
+  <button data-t="month">هذا الشهر</button><button data-t="members">الأعضاء</button><button data-t="pyr">هرم الاستلام</button><button data-t="stmt">الكشف</button><button data-t="set">الإعدادات</button>
+</div></nav>
+<div id="note"></div>
+
+<style>
+main h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 14px}main h3{font-size:19px}
+section+section{margin-top:44px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{padding:12px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--mut);font-weight:600;background:var(--soft)}
+tbody tr:hover td{background:color-mix(in srgb,var(--pri) 4%,transparent)}
+.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.cur td{background:color-mix(in srgb,var(--pri) 9%,transparent)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.pill.proof{background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--pri)}
+.pill.due{background:color-mix(in srgb,var(--acc) 16%,transparent);color:light-dark(#b23a1c,#ff9a80)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{margin-bottom:18px}.bar h2{margin:0;flex:1 1 12em}
+.card{background:var(--soft);border-radius:18px;padding:20px;margin-bottom:20px}
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;align-items:center;background:var(--card);border:1px solid var(--line)}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;background:var(--field);color:#fff;display:grid;place-items:center;font:700 20px "Readex Pro",sans-serif;flex:none}
+input,select{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);width:100%;transition:border-color .15s}
+input:focus,select:focus{border-color:var(--pri)}
+input[type=number]{max-width:9em}
+label{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;align-items:end;margin-bottom:24px}
+.form{background:var(--soft);border-radius:18px;padding:20px}
+.up{display:inline-flex;min-height:44px;align-items:center;padding:0 14px;border:1.5px dashed color-mix(in srgb,var(--pri) 55%,transparent);border-radius:12px;cursor:pointer;color:var(--pri);font-size:15px;font-weight:500}
+.up:hover{background:color-mix(in srgb,var(--pri) 7%,transparent)}
+.note{font-size:14px;color:var(--mut)}.empty{padding:30px 0;color:var(--mut)}
+.ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+a{color:var(--pri);font-weight:500}
+.warn{border-inline-start:4px solid var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--bg))}
+#toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+</style>
+<main class="band"><div class="wrap" id="view"></div></main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const SHARE=100;
+const $=s=>document.querySelector(s),view=$('#view'),note=$('#note');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('ar-EG');
+const yr=n=>Number(n).toLocaleString('ar-EG',{useGrouping:false});
+const money=n=>fmt(n)+' ريال';
+const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+let db=null,user=null,assets=null,dl=null,uid=null,role='load';
+let cfg={name:'جمعيتنا التعاونية',start:'2027-01',months:36,order:[]};
+const L={};let need=[];
+let members={},pays={},mineDocs={},pubCur=null,mine=null,myPay=null,pub=null;
+let tab='month',sel=null,stmt='all',remOpen=false,pending=false,delArm=null,upM=null;
+
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,3000)};
+async function w(p){try{await p;return true}catch(e){toast(e?.code==='quota_exceeded'?'امتلأت مساحة التخزين':'تعذر الحفظ — تحقق من صلاحيتك على الصفحة');return false}}
+
+/* ---- months ---- */
+const base=()=>{const c=role==='mgr'?cfg:(pub||cfg);const [y,m]=String(c.start||'2027-01').split('-').map(Number);return {y,m,n:Number(c.months)||36}};
+const mk=i=>{const {y,m}=base(),d=m-1+i;return (y+Math.floor(d/12))+'-'+String(d%12+1).padStart(2,'0')};
+const ml=i=>{const {y,m}=base(),d=m-1+i;return MN[d%12]+' '+yr(y+Math.floor(d/12))};
+const rawIdx=()=>{const {y,m}=base(),t=new Date();return (t.getFullYear()-y)*12+t.getMonth()-(m-1)};
+const curIdx=()=>Math.max(0,Math.min(base().n-1,rawIdx()));
+
+/* ---- schedule (pyramid order: top receives first; each 100 share = one turn per round) ---- */
+const orderedIds=()=>{const o=(cfg.order||[]).filter(id=>members[id]);for(const id in members)if(!o.includes(id))o.push(id);return o};
+const turns=()=>orderedIds().flatMap(id=>Array(Math.max(1,members[id].shares||1)).fill(id));
+const pool=()=>Object.values(members).reduce((a,m)=>a+Math.max(1,m.shares||1)*SHARE,0);
+const sched=()=>{const t=turns();return Array.from({length:base().n},(_,i)=>t.length?t[i%t.length]:null)};
+const proofOf=(id,k)=>{const m=members[id];return (m.uid&&pays[m.uid]?.proofs?.[k])||m.proofs?.[k]||null};
+const st=(id,k)=>members[id].ok?.[k]?'ok':proofOf(id,k)?'proof':'due';
+const LBL={ok:'مؤكد',proof:'بانتظار التأكيد',due:'لم يحوّل'};
+const pill=s=>`<span class="pill ${s}">${LBL[s]}</span>`;
+const link=(p,t)=>{const u=String(p?.url||(p?.id?'/_blob/'+p.id:''));return /^(\/_blob\/|https:\/\/)/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:''};
+const wa=(ph,txt)=>{let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===8)d='968'+d;return d?'https://wa.me/'+d+'?text='+encodeURIComponent(txt):''};
+
+/* ---- start ---- */
+(async()=>{
+  if(!window.claude?.use){note.textContent='افتح الصفحة من رابطها على Claude لتعمل مع بيانات الجمعية.';$('#h1').textContent='الجمعية التعاونية';return}
+  [user,db,assets,dl]=await Promise.all(['user','db','assets','downloads'].map(n=>claude.use(n).catch(()=>null)));
+  if(!db){$('#h1').textContent='سجّل الدخول لعرض بيانات الجمعية';return}
+  uid=(await user?.id().catch(()=>null))??null;
+  role=((await user?.canEdit().catch(()=>false))??false)?'mgr':'mem';
+  startSubs();render();
+})();
+function startSubs(){
+  const timer=setTimeout(()=>{if(!need.every(k=>L[k]))note.textContent='تعذر الوصول إلى البيانات حالياً، وقد تكون المعروضة غير محدّثة.'},10000);
+  const sub=(ref,key,fn)=>{need.push(key);ref.onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)L[key]=1;if(need.every(k=>L[k])){clearTimeout(timer);note.textContent=''}render();if(role==='mgr')queueSync()},()=>{L[key]=1;note.textContent='تعذر تحميل بعض البيانات.';render()})};
+  if(role==='mgr'){
+    sub(db.doc('cfg/main'),'cfg',s=>{if(s.exists){const d=s.data();cfg={name:d.name||cfg.name,start:d.start||'2027-01',months:Number(d.months)||36,order:[...(d.order||[])]}}});
+    sub(db.collection('members'),'mem',s=>{members={};s.docs.forEach(d=>members[d.id]=d.data())});
+    sub(db.collection('pay'),'pay',s=>{pays={};s.docs.forEach(d=>pays[d.id]=d.data())});
+    sub(db.collection('mine'),'mine',s=>{mineDocs={};s.docs.forEach(d=>mineDocs[d.id]=d.data())});
+    sub(db.doc('pub/info'),'pub',s=>{pubCur=s.exists?s.data():null});
+  }else if(uid){
+    sub(db.doc('pub/info'),'pub',s=>{pub=s.exists?s.data():null});
+    sub(db.doc('mine/'+uid),'mine',s=>{mine=s.exists?s.data():null});
+    sub(db.doc('pay/'+uid),'pay',s=>{myPay=s.exists?s.data():null});
+  }
+}
+
+/* ---- manager keeps the members' views in step (only writes what changed) ---- */
+let syncT,syncing=false;function queueSync(){clearTimeout(syncT);syncT=setTimeout(sync,1200)}
+async function sync(){
+  if(role!=='mgr'||syncing||!need.every(k=>L[k]))return;syncing=true;
+  try{
+    const s=sched(),P=pool();
+    const pb={name:cfg.name,start:cfg.start,months:cfg.months,share:SHARE,sched:s.map(id=>id?{n:members[id].name||'',p:members[id].phone||''}:{n:'',p:''})};
+    if(stable(pb)!==stable(pubCur))await db.doc('pub/info').set(pb);
+    const linked=new Set();
+    for(const id of orderedIds()){const m=members[id];if(!m.uid)continue;linked.add(m.uid);
+      const b={mid:id,name:m.name||'',shares:m.shares||1,due:(m.shares||1)*SHARE,pool:P,turns:s.map((x,i)=>x===id?i:-1).filter(i=>i>=0),st:s.map((_,i)=>st(id,mk(i)))};
+      if(stable(b)!==stable(mineDocs[m.uid]))await db.doc('mine/'+m.uid).set(b);}
+    for(const u in mineDocs)if(!linked.has(u))await db.doc('mine/'+u).delete();
+  }catch(e){}finally{syncing=false}
+}
+
+/* ---- writes ---- */
+async function saveCfg(p){if(!L.cfg){toast('انتظر اكتمال تحميل البيانات');return false}cfg={...cfg,...p};return w(db.doc('cfg/main').set({name:cfg.name,start:cfg.start,months:cfg.months,order:cfg.order}))}
+async function addMember(name,phone,amt,u){if(!L.mem||!L.cfg){toast('انتظر اكتمال تحميل البيانات');return}
+  const ref=db.collection('members').doc();
+  if(await w(ref.set({name,phone,shares:amt/SHARE,uid:u||'',ok:{},proofs:{},at:Date.now()})))await saveCfg({order:[...orderedIds(),ref.id]});toast('أُضيف '+name)}
+async function move(id,d){const o=orderedIds(),j=o.indexOf(id),k=j+d;if(k<0||k>=o.length)return;[o[j],o[k]]=[o[k],o[j]];await saveCfg({order:o})}
+async function delMember(id){if(await w(db.doc('members/'+id).delete()))await saveCfg({order:orderedIds().filter(x=>x!==id)});delArm=null}
+async function toggleOk(id){const k=mk(sel),m=members[id],on=!!m.ok?.[k];await w(db.doc('members/'+id).update({ok:{[k]:on?null:{at:Date.now(),amt:(m.shares||1)*SHARE}}}))}
+async function upload(file,mid,k){
+  if(!file)return;if(!assets){toast('رفع الملفات غير متاح لحسابك — اطلب من المدير صلاحية «مساهم»');return}
+  if(file.size>20e6){toast('الملف أكبر من ٢٠ ميغابايت');return}
+  toast('جارٍ رفع الإثبات…');
+  try{const r=await assets.upload(file);const p={id:r.id,url:r.url,t:r.contentType||'',at:Date.now()};
+    if(mid)await db.doc('members/'+mid).update({proofs:{[k]:p}});
+    else if(myPay)await db.doc('pay/'+uid).update({proofs:{[k]:p}});
+    else await db.doc('pay/'+uid).set({name:mine?.name||'',phone:'',proofs:{[k]:p},at:Date.now()});
+    toast('تم إرفاق الإثبات، بانتظار تأكيد المدير')}catch(e){toast('تعذر رفع الملف')}}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'تم النسخ')}catch{toast('تعذر النسخ')}}
+async function saveCsv(name,rows){
+  const csv='﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
+  if(dl){try{await dl.save({filename:name,data:csv});return}catch(e){if(e?.code==='declined')return}}
+  copy(csv,'نُسخ الكشف — الصقه في Excel أو Google Sheets')}
+
+/* ---- render ---- */
+function render(){
+  const a=document.activeElement;if(a?.matches?.('#view input:not([type=file]),#view select')){pending=true;return}
+  pending=false;
+  if(role==='mgr')renderMgr();else if(role==='mem')renderMem();
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},0));
+const figs=a=>a.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+const span=()=>'من '+ml(0)+' إلى '+ml(base().n-1)+' · السهم '+money(SHARE)+' ثابت';
+
+function pyramid(){const ids=orderedIds(),s=sched(),n=ids.length,c=s[sel??curIdx()];
+  if(!n)return '<p>أضف الأعضاء ليُبنى هرم الاستلام هنا.</p>';
+  return '<div class="pyr" aria-label="هرم ترتيب الاستلام">'+ids.map((id,j)=>{const w=n===1?60:34+66*j/(n-1),f=s.indexOf(id);
+    return `<div class="tier${id===c?' cur':''}" style="width:${w}%;animation-delay:${j*40}ms"><b>${fmt(j+1)}</b><span>${esc(members[id].name)}</span><small>${f>=0?ml(f):'—'}</small></div>`}).join('')+'</div>'}
+
+function renderMgr(){
+  $('#tabs').hidden=false;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  if(sel==null||sel>=base().n)sel=curIdx();
+  const s=sched(),P=pool(),ids=orderedIds(),k=mk(sel),r=s[sel];
+  const paid=ids.filter(id=>st(id,k)==='ok'),pAmt=paid.reduce((a,id)=>a+(members[id].shares||1)*SHARE,0);
+  $('#kick').textContent=cfg.name+' · لوحة المدير';
+  $('#when').textContent=ids.length?ml(sel)+' · الشهر '+fmt(sel+1)+' من '+fmt(base().n):'';$('#h1').textContent=ids.length?`يستلم ${members[r].name} مبلغ ${money(P)}`:'ابدأ بإضافة أعضاء الجمعية';
+  $('#sub').textContent=span()+(rawIdx()<0?' · لم تبدأ بعد':'');
+  $('#figs').innerHTML=ids.length?figs([[fmt(paid.length)+' من '+fmt(ids.length),'حوّلوا هذا الشهر'],[money(P-pAmt),'متبقٍ للتحويل'],[fmt(ids.length),'عضواً'],[money(P),'رصيد الجمعية الشهري']])+`<div class="meter"><span>تم تحويل ${fmt(Math.round(P?pAmt/P*100:0))}٪ من مبلغ الشهر</span><div><i style="width:${P?pAmt/P*100:0}%"></i></div></div>`:'';
+  $('#pic').innerHTML=pyramid();
+  view.innerHTML=({month:vMonth,members:vMembers,pyr:vPyr,stmt:vStmt,set:vSet})[tab]();
+}
+const emptyM=()=>`<p class="empty">لا يوجد أعضاء بعد. <button data-t2="members">أضف الأعضاء</button></p>`;
+function msgFor(id,i){const s=sched(),r=members[s[i]],m=members[id];return `السلام عليكم ${m.name}،\nتذكير جمعية «${cfg.name}» لشهر ${ml(i)}:\nيرجى تحويل ${money((m.shares||1)*SHARE)} إلى ${r.name} على الرقم ${r.phone||'—'}، ثم إرفاق إثبات التحويل في موقع الجمعية.\nشكراً لكم`}
+function vMonth(){
+  const ids=orderedIds();if(!ids.length)return emptyM();
+  const s=sched(),P=pool(),k=mk(sel),rm=members[s[sel]],now=sel===curIdx()&&new Date().getDate()<=7&&rawIdx()>=0;
+  let h=`<div class="row bar"><button data-a="prev" aria-label="الشهر السابق">→</button><h2>${ml(sel)} <span class="note">· الشهر ${fmt(sel+1)} من ${fmt(base().n)}</span></h2><button data-a="next" aria-label="الشهر التالي">←</button><button data-a="today">الشهر الحالي</button></div>`;
+  if(now)h+=`<div class="card warn">بداية الشهر: أرسل التذكير للأعضاء الذين لم يحوّلوا بعد.</div>`;
+  h+=`<div class="card rec"><div class="who"><span class="av">${esc([...String(rm.name||'؟')][0])}</span><div><span class="note">المستلم هذا الشهر</span><h3>${esc(rm.name)}</h3><span class="ltr">${esc(rm.phone||'بلا رقم')}</span></div></div><div><span class="note">يستلم إجمالاً</span><h3>${money(P)}</h3></div><div class="row"><button class="p" data-a="rem">${remOpen?'إخفاء التذكيرات':'تذكير الأعضاء'}</button><button data-a="grp">نسخ رسالة للمجموعة</button></div></div>`;
+  if(remOpen){const un=ids.filter(id=>st(id,k)!=='ok');
+    h+=`<div class="card"><h3>تذكير عبر واتساب (${fmt(un.length)})</h3><p class="note">كل زر يفتح واتساب برسالة خاصة بالعضو فيها مبلغه فقط.</p><table class="stack"><thead><tr><th>العضو</th><th>الرقم</th><th>إرسال</th></tr></thead><tbody>`+
+    (un.length?un.map(id=>{const m=members[id],u=wa(m.phone,msgFor(id,sel));return `<tr><td>${esc(m.name)}</td><td class="ltr">${esc(m.phone||'—')}</td><td class="row">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">واتساب</a>`:'<span class="note">أضف رقماً</span>'}<button data-a="cpm" data-id="${esc(id)}">نسخ الرسالة</button></td></tr>`}).join(''):'<tr><td colspan="3">الجميع حوّلوا هذا الشهر.</td></tr>')+'</tbody></table></div>'}
+  h+=`<table class="stack"><thead><tr><th>العضو</th><th class="n">المطلوب</th><th>إثبات التحويل</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>`+ids.map(id=>{const m=members[id],x=st(id,k),p=proofOf(id,k);
+    return `<tr><td><b>${esc(m.name)}</b>${id===s[sel]?' <span class="pill proof">المستلم</span>':''}</td><td class="n">${money((m.shares||1)*SHARE)}</td><td class="row">${p?link(p,'عرض الإثبات'):'<span class="note">لم يُرفق</span>'}${assets?`<label class="up">إرفاق<input type="file" accept="image/*,application/pdf" data-up="${esc(id)}" hidden></label>`:''}</td><td>${pill(x)}</td><td><button data-a="ok" data-id="${esc(id)}">${x==='ok'?'إلغاء التأكيد':'تأكيد التحويل'}</button></td></tr>`}).join('')+'</tbody></table>';
+  return h}
+function vMembers(){
+  const ids=orderedIds(),used=new Set(Object.values(members).map(m=>m.uid).filter(Boolean)),reqs=Object.entries(pays).filter(([u])=>!used.has(u)),free=ids.filter(id=>!members[id].uid);
+  let h=`<section><h2>إضافة عضو</h2><form id="addF" class="grid form"><label>الاسم<input name="n" required maxlength="60" autocomplete="off"></label><label>رقم الهاتف لاستلام التحويل<input name="p" inputmode="tel" dir="ltr" maxlength="20" placeholder="9xxxxxxx"></label><label>المبلغ الشهري (من مضاعفات ١٠٠)<input name="a" type="number" min="100" step="100" value="100" required></label><button class="p">إضافة إلى الجمعية</button></form></section>`;
+  if(reqs.length)h+=`<section><h2>طلبات انضمام من الموقع</h2><table class="stack"><thead><tr><th>الاسم</th><th>الهاتف</th><th>إضافة</th><th>أو ربط بعضو موجود</th></tr></thead><tbody>`+reqs.map(([u,p])=>`<tr><td>${esc(p.name||'بلا اسم')}</td><td class="ltr">${esc(p.phone||'—')}</td><td><button data-a="acc" data-u="${esc(u)}">إضافة كعضو</button></td><td>${free.length?`<select data-link="${esc(u)}"><option value="">اختر عضواً…</option>${free.map(id=>`<option value="${esc(id)}">${esc(members[id].name)}</option>`).join('')}</select>`:'—'}</td></tr>`).join('')+'</tbody></table></section>';
+  h+=`<section><h2>الأعضاء وترتيب الهرم (${fmt(ids.length)})</h2><p class="note">الترتيب من الأعلى هو ترتيب الاستلام. تعديل المبلغ بمضاعفات السهم (١٠٠ ريال)؛ كل سهم يعطي دوراً في كل دورة. التعديلات تُحفظ عند الخروج من الحقل.</p>`;
+  if(!ids.length)return h+'<p class="empty">لا يوجد أعضاء بعد.</p></section>';
+  h+=`<table class="stack"><thead><tr><th>الدور</th><th>الاسم</th><th>الهاتف</th><th>المبلغ الشهري</th><th>حساب الموقع</th><th>إجراءات</th></tr></thead><tbody>`+ids.map((id,j)=>{const m=members[id];
+    return `<tr><td><span class="row" style="flex-wrap:nowrap"><b>${fmt(j+1)}</b><button data-a="up" data-id="${esc(id)}" aria-label="أعلى" ${j?'':'disabled'}>▲</button><button data-a="down" data-id="${esc(id)}" aria-label="أسفل" ${j<ids.length-1?'':'disabled'}>▼</button></span></td><td><input data-f="name" data-id="${esc(id)}" value="${esc(m.name)}" maxlength="60" aria-label="الاسم"></td><td><input data-f="phone" data-id="${esc(id)}" value="${esc(m.phone||'')}" dir="ltr" inputmode="tel" maxlength="20" aria-label="الهاتف"></td><td><input type="number" data-f="amt" data-id="${esc(id)}" value="${(m.shares||1)*SHARE}" min="100" step="100" aria-label="المبلغ"></td><td>${m.uid?'مرتبط <button data-a="unlink" data-id="'+esc(id)+'">فك الربط</button>':'<span class="note">غير مرتبط</span>'}</td><td>${delArm===id?`<button class="p" data-a="del2" data-id="${esc(id)}">تأكيد الحذف</button> <button data-a="nodel">إلغاء</button>`:`<button data-a="del" data-id="${esc(id)}">حذف</button>`}</td></tr>`}).join('')+'</tbody></table></section>';
+  return h}
+function vPyr(){
+  const ids=orderedIds();if(!ids.length)return emptyM();
+  const s=sched(),P=pool(),t=turns().length,n=base().n,full=Math.floor(n/t),rem=n%t,ci=rawIdx();
+  let h=`<h2>جدول الاستلام بنظام الهرم</h2><p class="note">قمة الهرم تستلم أولاً ثم تنزل الأدوار طبقة بعد طبقة، وتعود الدورة من القمة. كل سهم (١٠٠ ريال) يعطي صاحبه دوراً واحداً في كل دورة. غيّر الترتيب من تبويب الأعضاء.</p>`;
+  h+=`<div class="card ${rem?'warn':''}">في كل دورة ${fmt(t)} دوراً. خلال ${fmt(n)} شهراً: ${fmt(full)} دورة كاملة${rem?` و${fmt(rem)} شهراً من دورة جديدة، فلن يتساوى ما يدفعه كل عضو مع ما يستلمه — راجع عمود «الصافي» في الكشف.`:'، فيتساوى ما يدفعه كل عضو مع ما يستلمه.'}</div>`;
+  h+=`<table class="stack"><thead><tr><th class="n">#</th><th>الشهر</th><th>المستلم</th><th class="n">المبلغ</th><th>الحالة</th></tr></thead><tbody>`+s.map((id,i)=>{const k=mk(i),ok=ids.filter(x=>st(x,k)==='ok').length;
+    return `<tr class="${i===ci?'cur':''}"><td class="n">${fmt(i+1)}</td><td>${ml(i)}</td><td>${esc(members[id].name)}</td><td class="n">${money(P)}</td><td class="note">${i<=ci?`حوّل ${fmt(ok)} من ${fmt(ids.length)}`:'قادم'}</td></tr>`}).join('')+'</tbody></table>';
+  return h}
+function stats(id){const s=sched(),P=pool(),m=members[id],due=(m.shares||1)*SHARE,ci=rawIdx(),n=base().n;let paid=0,late=0,recv=0,tr=0,totR=0;
+  for(let i=0;i<n;i++){const o=m.ok?.[mk(i)];if(o)paid+=Number(o.amt)||due;else if(i<=ci)late+=due;if(s[i]===id){tr++;totR+=P;if(i<=ci)recv+=P}}
+  return {due,paid,late,recv,tr,totP:due*n,totR,net:totR-due*n}}
+function stmtRows(){const ids=orderedIds();
+  if(stmt==='all')return [['العضو','المبلغ الشهري','المدفوع المؤكد','المتأخر','عدد الأدوار','استلم حتى الآن','إجمالي سيدفعه','إجمالي سيستلمه','الصافي'],...ids.map(id=>{const x=stats(id);return [members[id].name,x.due,x.paid,x.late,x.tr,x.recv,x.totP,x.totR,x.net]})];
+  const m=members[stmt],s=sched(),P=pool(),due=(m.shares||1)*SHARE;
+  return [['الشهر','المطلوب','الحالة','تاريخ التأكيد','الاستلام'],...s.map((x,i)=>{const k=mk(i),o=m.ok?.[k];return [ml(i),due,LBL[st(stmt,k)],o?.at?new Date(o.at).toLocaleDateString('ar-EG'):'',x===stmt?P:'']})]}
+function vStmt(){
+  const ids=orderedIds();if(!ids.length)return emptyM();if(stmt!=='all'&&!members[stmt])stmt='all';
+  const rows=stmtRows(),hd=rows[0],isN=j=>stmt==='all'?j>0:(j===1||j===4);
+  return `<div class="row bar"><h2>كشف الجمعية</h2><select name="stmt" aria-label="نوع الكشف" style="max-width:16em"><option value="all">كل الأعضاء</option>${ids.map(id=>`<option value="${esc(id)}" ${stmt===id?'selected':''}>كشف ${esc(members[id].name)}</option>`).join('')}</select><button class="p" data-a="csv">تنزيل الكشف</button></div>
+  <p class="note">المبالغ بالريال. «المتأخر» = الأشهر التي حلّ موعدها ولم يُؤكَّد تحويلها.</p>
+  <table class="stack"><thead><tr>${hd.map((c,j)=>`<th class="${isN(j)?'n':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r=>'<tr>'+r.map((c,j)=>`<td class="${isN(j)?'n':''}">${typeof c==='number'?fmt(c):esc(c)}</td>`).join('')+'</tr>').join('')}</tbody></table>`}
+function vSet(){
+  return `<h2>إعدادات الجمعية</h2><div class="grid"><label>اسم الجمعية<input data-s="name" value="${esc(cfg.name)}" maxlength="60"></label><label>بداية الجمعية (شهر الراتب)<input type="month" data-s="start" value="${esc(cfg.start)}"></label><label>المدة بالأشهر<input type="number" data-s="months" min="1" max="120" value="${cfg.months}"></label><label>قيمة السهم<input value="١٠٠ ريال (ثابتة)" disabled></label></div>
+  <div class="card"><h3>المدير والأعضاء</h3><p>مدير الجمعية هو مالك هذه الصفحة، ولتعيين مدير آخر شارك الصفحة معه بصلاحية «محرر» (Editor). المدير وحده يرى أسماء الأعضاء ومبالغهم وحالات تحويلهم ويعدّلها.</p><p>شارك الرابط مع الأعضاء بصلاحية «مساهم» (Contributor) ليسجّلوا أسماءهم وأرقامهم ويرفعوا إثباتات التحويل. يرى العضو حصته وأشهره ودوره، ومستلم الشهر ورقمه فقط، ولا يرى مبالغ غيره.</p><p class="note">التذكير لا يُرسل تلقائياً: افتح «هذا الشهر» أول كل شهر واضغط «تذكير الأعضاء».</p></div>`}
+
+/* ---- member view ---- */
+function renderMem(){
+  $('#tabs').hidden=true;const P=pub;
+  $('#kick').textContent=(P?.name||'الجمعية التعاونية');
+  if(!uid){$('#h1').textContent='سجّل الدخول للانضمام إلى الجمعية';view.innerHTML='';return}
+  if(!L.mine||!L.pay){$('#h1').textContent='جارٍ تحميل بياناتك…';return}
+  if(P)$('#sub').textContent=span();
+  if(!mine){$('#figs').innerHTML='';$('#pic').innerHTML='';
+    if(myPay){$('#h1').textContent='وصل طلبك، بانتظار إضافتك من مدير الجمعية';view.innerHTML=`<div class="card">سجّلت باسم <b>${esc(myPay.name)}</b> ورقم <span class="ltr">${esc(myPay.phone)}</span>. ستظهر هنا حصتك ودورك بعد أن يضيفك المدير.</div>`;return}
+    $('#h1').textContent='انضم إلى الجمعية';
+    view.innerHTML=`<h2>بياناتك</h2><form id="joinF" class="grid form"><label>اسمك<input name="n" required maxlength="60"></label><label>رقم هاتفك لاستلام التحويلات<input name="p" dir="ltr" inputmode="tel" required maxlength="20" placeholder="9xxxxxxx"></label><button class="p">إرسال طلب الانضمام</button></form><p class="note">يصل طلبك إلى مدير الجمعية ليضيفك ويحدد مبلغك ودورك.</p>`;return}
+  const n=base().n,i=curIdx(),s=P?.sched||[],r=s[i]||{},me=mine.turns.includes(i);
+  const myS=j=>myPay?.proofs?.[mk(j)]&&mine.st[j]!=='ok'?'proof':(mine.st[j]||'due');
+  const nt=mine.turns.find(j=>j>=rawIdx());
+  $('#when').textContent=ml(i);$('#h1').textContent=me?`دورك في الاستلام: ${money(mine.pool)}`:`حوّل ${money(mine.due)} إلى ${r.n||'—'}`;
+  $('#figs').innerHTML=figs([[fmt(mine.shares),'سهماً'],[money(mine.due),'حصتي الشهرية'],[nt!=null?ml(nt):'—','دوري القادم في الاستلام'],[LBL[myS(i)],'حالة هذا الشهر']]);
+  $('#pic').innerHTML='<div class="cal" aria-label="تقويم أشهر الجمعية">'+Array.from({length:Math.ceil(n/12)},(_,y)=>`<div class="yr"><b>${yr(Number(mk(y*12).slice(0,4)))}</b>`+Array.from({length:12},(_,m)=>{const j=y*12+m;if(j>=n)return '<span></span>';const x=myS(j),cls=(x==='ok'?'ok':x==='proof'?'proof':j<=rawIdx()?'due':'')+(j===i?' now':'')+(mine.turns.includes(j)?' turn':'');return `<span class="cell ${cls}" title="${ml(j)}">${fmt(Number(mk(j).slice(5)))}</span>`}).join('')+'</div>').join('')+'</div><div class="legend"><span><i style="background:var(--mint)"></i>مؤكد</span><span><i style="background:#fff"></i>بانتظار التأكيد</span><span><i style="background:var(--acc)"></i>مستحق</span><span><b style="color:#ffd166">★</b> شهر استلامك</span></div>';
+  if(upM==null)upM=i;
+  const nx=s[i+1];
+  view.innerHTML=`<section><h2>التحويل وإرفاق الإثبات</h2><div class="card rec"><div class="who"><span class="av">${esc([...String(r.n||'؟')][0])}</span><div><span class="note">المستلم هذا الشهر</span><h3>${esc(r.n||'—')}</h3>${r.p?`<span class="ltr">${esc(r.p)}</span>`:''}</div></div><div><span class="note">المبلغ المطلوب منك</span><h3>${money(mine.due)}</h3></div><div class="row">${r.p?`<button data-a="cp" data-v="${esc(r.p)}">نسخ رقم المستلم</button>`:''}</div></div>
+  <div class="grid"><label>الشهر<select name="upm">${Array.from({length:Math.min(n,rawIdx()+2)},(_,j)=>j).filter(j=>j>=0).map(j=>`<option value="${j}" ${j===upM?'selected':''}>${ml(j)} — ${LBL[myS(j)]}</option>`).join('')}</select></label><label class="up" style="justify-content:center">اختر صورة أو PDF لإثبات التحويل<input type="file" accept="image/*,application/pdf" data-myup="1" hidden></label></div>
+  ${myPay?.proofs?.[mk(upM)]?`<p>${link(myPay.proofs[mk(upM)],'عرض الإثبات المرفق لشهر '+ml(upM))}</p>`:''}
+  ${nx?.n?`<p class="note">الشهر القادم (${ml(i+1)}) يستلم: ${esc(nx.n)}</p>`:''}</section>
+  <section><div class="row bar"><h2>كشفي</h2><button data-a="mycsv">تنزيل كشفي</button></div><p class="note">أكّد المدير ${fmt(mine.st.filter(x=>x==='ok').length)} من ${fmt(n)} شهراً.</p>
+  <div class="scroll"><table><thead><tr><th>الشهر</th><th class="n">المطلوب</th><th>الحالة</th><th>الإثبات</th><th>ملاحظة</th></tr></thead><tbody>${Array.from({length:n},(_,j)=>`<tr class="${j===i?'cur':''}"><td>${ml(j)}</td><td class="n">${money(mine.due)}</td><td>${j<=rawIdx()||myS(j)!=='due'?pill(myS(j)):'<span class="note">قادم</span>'}</td><td>${myPay?.proofs?.[mk(j)]?link(myPay.proofs[mk(j)],'عرض'):''}</td><td>${mine.turns.includes(j)?'استلامك: '+money(mine.pool):''}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+
+/* ---- events ---- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render()}});
+view.addEventListener('click',async e=>{
+  const t2=e.target.closest('[data-t2]');if(t2){tab=t2.dataset.t2;render();return}
+  const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,n=base().n;
+  if(a==='prev'&&sel>0)sel--;else if(a==='next'&&sel<n-1)sel++;else if(a==='today')sel=curIdx();
+  else if(a==='rem')remOpen=!remOpen;
+  else if(a==='grp'){const r=members[sched()[sel]];copy(`تذكير جمعية «${cfg.name}» لشهر ${ml(sel)}:\nيرجى تحويل حصصكم الشهرية إلى ${r.name} على الرقم ${r.phone||'—'}، ثم إرفاق إثبات التحويل في موقع الجمعية.\nشكراً لكم`,'نُسخت رسالة المجموعة');return}
+  else if(a==='cpm'){copy(msgFor(id,sel),'نُسخت الرسالة');return}
+  else if(a==='cp'){copy(b.dataset.v,'نُسخ الرقم');return}
+  else if(a==='ok'){await toggleOk(id);return}
+  else if(a==='up'||a==='down'){await move(id,a==='up'?-1:1);return}
+  else if(a==='del')delArm=id;else if(a==='nodel')delArm=null;
+  else if(a==='del2'){await delMember(id);return}
+  else if(a==='unlink'){await w(db.doc('members/'+id).update({uid:''}));return}
+  else if(a==='acc'){const p=pays[b.dataset.u];await addMember(String(p?.name||'عضو').slice(0,60),String(p?.phone||'').slice(0,20),SHARE,b.dataset.u);return}
+  else if(a==='csv'){await saveCsv(stmt==='all'?'kashf-jamiya.csv':'kashf-member.csv',stmtRows());return}
+  else if(a==='mycsv'){await saveCsv('kashfi.csv',[['الشهر','المطلوب','الحالة','ملاحظة'],...Array.from({length:n},(_,j)=>[ml(j),mine.due,LBL[mine.st[j]||'due'],mine.turns.includes(j)?'استلام '+mine.pool:''])]);return}
+  render()});
+view.addEventListener('change',async e=>{const t=e.target,id=t.dataset.id,f=t.dataset.f;
+  if(t.dataset.up){const fl=t.files[0];t.value='';await upload(fl,t.dataset.up,mk(sel));return}
+  if(t.dataset.myup){const fl=t.files[0];t.value='';await upload(fl,null,mk(upM));return}
+  if(t.name==='stmt'){stmt=t.value;t.blur();render();return}
+  if(t.name==='upm'){upM=Number(t.value);t.blur();render();return}
+  if(t.dataset.link){if(t.value)await w(db.doc('members/'+t.value).update({uid:t.dataset.link}));return}
+  if(f==='name'||f==='phone'){const v=t.value.trim();if(f==='name'&&!v){t.value=members[id].name;return}await w(db.doc('members/'+id).update({[f]:v}));return}
+  if(f==='amt'){const v=Number(t.value);if(!(v>=SHARE&&v%SHARE===0)){toast('المبلغ يجب أن يكون من مضاعفات ١٠٠ ريال، لأن قيمة السهم ثابتة');t.value=(members[id].shares||1)*SHARE;return}await w(db.doc('members/'+id).update({shares:v/SHARE}));return}
+  const s=t.dataset.s;if(s){const v=t.value.trim();
+    if(s==='name'&&v)await saveCfg({name:v.slice(0,60)});
+    else if(s==='start'&&/^\d{4}-\d{2}$/.test(v))await saveCfg({start:v});
+    else if(s==='months'&&Number.isInteger(+v)&&+v>=1&&+v<=120)await saveCfg({months:+v});
+    else toast('قيمة غير صالحة')}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=new FormData(f);
+  if(f.id==='addF'){const name=String(d.get('n')).trim(),a=Number(d.get('a'));if(!name)return;if(!(a>=SHARE&&a%SHARE===0)){toast('المبلغ يجب أن يكون من مضاعفات ١٠٠ ريال');return}document.activeElement?.blur();await addMember(name,String(d.get('p')).trim(),a,'')}
+  if(f.id==='joinF'){if(!L.pay)return;const name=String(d.get('n')).trim(),ph=String(d.get('p')).trim();if(!name||!ph)return;document.activeElement?.blur();
+    try{await db.doc('pay/'+uid).set({name:name.slice(0,60),phone:ph.slice(0,20),proofs:{},at:Date.now()});toast('أُرسل طلبك إلى المدير')}catch{toast('ليست لديك صلاحية التسجيل — اطلب من المدير مشاركة الصفحة معك بصلاحية «مساهم»')}}});
+}
+</script>
+</body>
+</html>
