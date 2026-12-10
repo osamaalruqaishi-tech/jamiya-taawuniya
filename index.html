@@ -126,7 +126,7 @@ const yr=n=>Number(n).toLocaleString('ar-EG',{useGrouping:false});
 const money=n=>fmt(n)+' ريال';
 const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 let db=null,user=null,assets=null,dl=null,uid=null,role='load';
-let cfg={name:'جمعيتنا التعاونية',start:'2027-01',months:36,order:[]};
+let cfg={name:'جمعيتنا التعاونية',start:'2027-01',months:36,order:[],pay:{}};
 const L={};let need=[];
 let members={},pays={},mineDocs={},pubCur=null,mine=null,myPay=null,pub=null;
 let tab='month',sel=null,stmt='all',remOpen=false,pending=false,delArm=null,upM=null;
@@ -145,6 +145,8 @@ const curIdx=()=>Math.max(0,Math.min(base().n-1,rawIdx()));
 const orderedIds=()=>{const o=(cfg.order||[]).filter(id=>members[id]);for(const id in members)if(!o.includes(id))o.push(id);return o};
 const turns=()=>orderedIds().flatMap(id=>Array(Math.max(1,members[id].shares||1)).fill(id));
 const pool=()=>Object.values(members).reduce((a,m)=>a+Math.max(1,m.shares||1)*SHARE,0);
+/* payout: month override > member's own payout > the month's pool */
+const payAt=(i,s=sched())=>{const id=s[i];if(!id)return 0;const o=Number(cfg.pay?.[mk(i)]);if(o>0)return o;const p=Number(members[id].payout);return p>0?p:pool()};
 const sched=()=>{const t=turns();return Array.from({length:base().n},(_,i)=>t.length?t[i%t.length]:null)};
 const proofOf=(id,k)=>{const m=members[id];return (m.uid&&pays[m.uid]?.proofs?.[k])||m.proofs?.[k]||null};
 const st=(id,k)=>members[id].ok?.[k]?'ok':proofOf(id,k)?'proof':'due';
@@ -166,7 +168,7 @@ function startSubs(){
   const timer=setTimeout(()=>{if(!need.every(k=>L[k]))note.textContent='تعذر الوصول إلى البيانات حالياً، وقد تكون المعروضة غير محدّثة.'},10000);
   const sub=(ref,key,fn)=>{need.push(key);ref.onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)L[key]=1;if(need.every(k=>L[k])){clearTimeout(timer);note.textContent=''}render();if(role==='mgr')queueSync()},()=>{L[key]=1;note.textContent='تعذر تحميل بعض البيانات.';render()})};
   if(role==='mgr'){
-    sub(db.doc('cfg/main'),'cfg',s=>{if(s.exists){const d=s.data();cfg={name:d.name||cfg.name,start:d.start||'2027-01',months:Number(d.months)||36,order:[...(d.order||[])]}}});
+    sub(db.doc('cfg/main'),'cfg',s=>{if(s.exists){const d=s.data();cfg={name:d.name||cfg.name,start:d.start||'2027-01',months:Number(d.months)||36,order:[...(d.order||[])],pay:{...(d.pay||{})}}}});
     sub(db.collection('members'),'mem',s=>{members={};s.docs.forEach(d=>members[d.id]=d.data())});
     sub(db.collection('pay'),'pay',s=>{pays={};s.docs.forEach(d=>pays[d.id]=d.data())});
     sub(db.collection('mine'),'mine',s=>{mineDocs={};s.docs.forEach(d=>mineDocs[d.id]=d.data())});
@@ -188,14 +190,14 @@ async function sync(){
     if(stable(pb)!==stable(pubCur))await db.doc('pub/info').set(pb);
     const linked=new Set();
     for(const id of orderedIds()){const m=members[id];if(!m.uid)continue;linked.add(m.uid);
-      const b={mid:id,name:m.name||'',shares:m.shares||1,due:(m.shares||1)*SHARE,pool:P,turns:s.map((x,i)=>x===id?i:-1).filter(i=>i>=0),st:s.map((_,i)=>st(id,mk(i)))};
+      const b={mid:id,name:m.name||'',shares:m.shares||1,due:(m.shares||1)*SHARE,pool:P,amts:Object.fromEntries(s.map((x,i)=>x===id?[String(i),payAt(i,s)]:null).filter(Boolean)),turns:s.map((x,i)=>x===id?i:-1).filter(i=>i>=0),st:s.map((_,i)=>st(id,mk(i)))};
       if(stable(b)!==stable(mineDocs[m.uid]))await db.doc('mine/'+m.uid).set(b);}
     for(const u in mineDocs)if(!linked.has(u))await db.doc('mine/'+u).delete();
   }catch(e){}finally{syncing=false}
 }
 
 /* ---- writes ---- */
-async function saveCfg(p){if(!L.cfg){toast('انتظر اكتمال تحميل البيانات');return false}cfg={...cfg,...p};return w(db.doc('cfg/main').set({name:cfg.name,start:cfg.start,months:cfg.months,order:cfg.order}))}
+async function saveCfg(p){if(!L.cfg){toast('انتظر اكتمال تحميل البيانات');return false}cfg={...cfg,...p};return w(db.doc('cfg/main').set({name:cfg.name,start:cfg.start,months:cfg.months,order:cfg.order,pay:cfg.pay||{}}))}
 async function addMember(name,phone,amt,u){if(!L.mem||!L.cfg){toast('انتظر اكتمال تحميل البيانات');return}
   const ref=db.collection('members').doc();
   if(await w(ref.set({name,phone,shares:amt/SHARE,uid:u||'',ok:{},proofs:{},at:Date.now()})))await saveCfg({order:[...orderedIds(),ref.id]});toast('أُضيف '+name)}
@@ -238,9 +240,9 @@ function renderMgr(){
   const s=sched(),P=pool(),ids=orderedIds(),k=mk(sel),r=s[sel];
   const paid=ids.filter(id=>st(id,k)==='ok'),pAmt=paid.reduce((a,id)=>a+(members[id].shares||1)*SHARE,0);
   $('#kick').textContent=cfg.name+' · لوحة المدير';
-  $('#when').textContent=ids.length?ml(sel)+' · الشهر '+fmt(sel+1)+' من '+fmt(base().n):'';$('#h1').textContent=ids.length?`يستلم ${members[r].name} مبلغ ${money(P)}`:'ابدأ بإضافة أعضاء الجمعية';
+  $('#when').textContent=ids.length?ml(sel)+' · الشهر '+fmt(sel+1)+' من '+fmt(base().n):'';$('#h1').textContent=ids.length?`يستلم ${members[r].name} مبلغ ${money(payAt(sel,s))}`:'ابدأ بإضافة أعضاء الجمعية';
   $('#sub').textContent=span()+(rawIdx()<0?' · لم تبدأ بعد':'');
-  $('#figs').innerHTML=ids.length?figs([[fmt(paid.length)+' من '+fmt(ids.length),'حوّلوا هذا الشهر'],[money(P-pAmt),'متبقٍ للتحويل'],[fmt(ids.length),'عضواً'],[money(P),'رصيد الجمعية الشهري']])+`<div class="meter"><span>تم تحويل ${fmt(Math.round(P?pAmt/P*100:0))}٪ من مبلغ الشهر</span><div><i style="width:${P?pAmt/P*100:0}%"></i></div></div>`:'';
+  $('#figs').innerHTML=ids.length?figs([[fmt(paid.length)+' من '+fmt(ids.length),'حوّلوا هذا الشهر'],[money(P-pAmt),'متبقٍ للتحويل'],[fmt(ids.length),'عضواً'],[money(P),'مجموع التحويلات الشهري']])+`<div class="meter"><span>تم تحويل ${fmt(Math.round(P?pAmt/P*100:0))}٪ من مبلغ الشهر</span><div><i style="width:${P?pAmt/P*100:0}%"></i></div></div>`:'';
   $('#pic').innerHTML=pyramid();
   view.innerHTML=({month:vMonth,members:vMembers,pyr:vPyr,stmt:vStmt,set:vSet})[tab]();
 }
@@ -251,7 +253,7 @@ function vMonth(){
   const s=sched(),P=pool(),k=mk(sel),rm=members[s[sel]],now=sel===curIdx()&&new Date().getDate()<=7&&rawIdx()>=0;
   let h=`<div class="row bar"><button data-a="prev" aria-label="الشهر السابق">→</button><h2>${ml(sel)} <span class="note">· الشهر ${fmt(sel+1)} من ${fmt(base().n)}</span></h2><button data-a="next" aria-label="الشهر التالي">←</button><button data-a="today">الشهر الحالي</button></div>`;
   if(now)h+=`<div class="card warn">بداية الشهر: أرسل التذكير للأعضاء الذين لم يحوّلوا بعد.</div>`;
-  h+=`<div class="card rec"><div class="who"><span class="av">${esc([...String(rm.name||'؟')][0])}</span><div><span class="note">المستلم هذا الشهر</span><h3>${esc(rm.name)}</h3><span class="ltr">${esc(rm.phone||'بلا رقم')}</span></div></div><div><span class="note">يستلم إجمالاً</span><h3>${money(P)}</h3></div><div class="row"><button class="p" data-a="rem">${remOpen?'إخفاء التذكيرات':'تذكير الأعضاء'}</button><button data-a="grp">نسخ رسالة للمجموعة</button></div></div>`;
+  h+=`<div class="card rec"><div class="who"><span class="av">${esc([...String(rm.name||'؟')][0])}</span><div><span class="note">المستلم هذا الشهر</span><h3>${esc(rm.name)}</h3><span class="ltr">${esc(rm.phone||'بلا رقم')}</span></div></div><div><label>مبلغ الاستلام لهذا الشهر (ريال)<input type="number" data-f="mpay" data-i="${sel}" min="1" step="1" value="${payAt(sel,s)}"></label>${cfg.pay?.[k]?`<button data-a="mreset" data-i="${sel}" style="margin-top:6px">إرجاع للمبلغ الافتراضي</button>`:''}</div><div class="row"><button class="p" data-a="rem">${remOpen?'إخفاء التذكيرات':'تذكير الأعضاء'}</button><button data-a="grp">نسخ رسالة للمجموعة</button></div></div>`;
   if(remOpen){const un=ids.filter(id=>st(id,k)!=='ok');
     h+=`<div class="card"><h3>تذكير عبر واتساب (${fmt(un.length)})</h3><p class="note">كل زر يفتح واتساب برسالة خاصة بالعضو فيها مبلغه فقط.</p><table class="stack"><thead><tr><th>العضو</th><th>الرقم</th><th>إرسال</th></tr></thead><tbody>`+
     (un.length?un.map(id=>{const m=members[id],u=wa(m.phone,msgFor(id,sel));return `<tr><td>${esc(m.name)}</td><td class="ltr">${esc(m.phone||'—')}</td><td class="row">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">واتساب</a>`:'<span class="note">أضف رقماً</span>'}<button data-a="cpm" data-id="${esc(id)}">نسخ الرسالة</button></td></tr>`}).join(''):'<tr><td colspan="3">الجميع حوّلوا هذا الشهر.</td></tr>')+'</tbody></table></div>'}
@@ -262,26 +264,28 @@ function vMembers(){
   const ids=orderedIds(),used=new Set(Object.values(members).map(m=>m.uid).filter(Boolean)),reqs=Object.entries(pays).filter(([u])=>!used.has(u)),free=ids.filter(id=>!members[id].uid);
   let h=`<section><h2>إضافة عضو</h2><form id="addF" class="grid form"><label>الاسم<input name="n" required maxlength="60" autocomplete="off"></label><label>رقم الهاتف لاستلام التحويل<input name="p" inputmode="tel" dir="ltr" maxlength="20" placeholder="9xxxxxxx"></label><label>المبلغ الشهري (من مضاعفات ١٠٠)<input name="a" type="number" min="100" step="100" value="100" required></label><button class="p">إضافة إلى الجمعية</button></form></section>`;
   if(reqs.length)h+=`<section><h2>طلبات انضمام من الموقع</h2><table class="stack"><thead><tr><th>الاسم</th><th>الهاتف</th><th>إضافة</th><th>أو ربط بعضو موجود</th></tr></thead><tbody>`+reqs.map(([u,p])=>`<tr><td>${esc(p.name||'بلا اسم')}</td><td class="ltr">${esc(p.phone||'—')}</td><td><button data-a="acc" data-u="${esc(u)}">إضافة كعضو</button></td><td>${free.length?`<select data-link="${esc(u)}"><option value="">اختر عضواً…</option>${free.map(id=>`<option value="${esc(id)}">${esc(members[id].name)}</option>`).join('')}</select>`:'—'}</td></tr>`).join('')+'</tbody></table></section>';
-  h+=`<section><h2>الأعضاء وترتيب الهرم (${fmt(ids.length)})</h2><p class="note">الترتيب من الأعلى هو ترتيب الاستلام. تعديل المبلغ بمضاعفات السهم (١٠٠ ريال)؛ كل سهم يعطي دوراً في كل دورة. التعديلات تُحفظ عند الخروج من الحقل.</p>`;
+  h+=`<section><h2>الأعضاء وترتيب الهرم (${fmt(ids.length)})</h2><p class="note">الترتيب من الأعلى هو ترتيب الاستلام. تعديل المبلغ بمضاعفات السهم (١٠٠ ريال)؛ كل سهم يعطي دوراً في كل دورة. «مبلغ الاستلام» هو ما يستلمه العضو في كل دور له؛ اتركه فارغاً ليستلم مجموع تحويلات الشهر (${money(pool())}). التعديلات تُحفظ عند الخروج من الحقل.</p>`;
   if(!ids.length)return h+'<p class="empty">لا يوجد أعضاء بعد.</p></section>';
-  h+=`<table class="stack"><thead><tr><th>الدور</th><th>الاسم</th><th>الهاتف</th><th>المبلغ الشهري</th><th>حساب الموقع</th><th>إجراءات</th></tr></thead><tbody>`+ids.map((id,j)=>{const m=members[id];
-    return `<tr><td><span class="row" style="flex-wrap:nowrap"><b>${fmt(j+1)}</b><button data-a="up" data-id="${esc(id)}" aria-label="أعلى" ${j?'':'disabled'}>▲</button><button data-a="down" data-id="${esc(id)}" aria-label="أسفل" ${j<ids.length-1?'':'disabled'}>▼</button></span></td><td><input data-f="name" data-id="${esc(id)}" value="${esc(m.name)}" maxlength="60" aria-label="الاسم"></td><td><input data-f="phone" data-id="${esc(id)}" value="${esc(m.phone||'')}" dir="ltr" inputmode="tel" maxlength="20" aria-label="الهاتف"></td><td><input type="number" data-f="amt" data-id="${esc(id)}" value="${(m.shares||1)*SHARE}" min="100" step="100" aria-label="المبلغ"></td><td>${m.uid?'مرتبط <button data-a="unlink" data-id="'+esc(id)+'">فك الربط</button>':'<span class="note">غير مرتبط</span>'}</td><td>${delArm===id?`<button class="p" data-a="del2" data-id="${esc(id)}">تأكيد الحذف</button> <button data-a="nodel">إلغاء</button>`:`<button data-a="del" data-id="${esc(id)}">حذف</button>`}</td></tr>`}).join('')+'</tbody></table></section>';
+  h+=`<table class="stack"><thead><tr><th>الدور</th><th>الاسم</th><th>الهاتف</th><th>المبلغ الشهري</th><th>مبلغ الاستلام</th><th>حساب الموقع</th><th>إجراءات</th></tr></thead><tbody>`+ids.map((id,j)=>{const m=members[id];
+    return `<tr><td><span class="row" style="flex-wrap:nowrap"><b>${fmt(j+1)}</b><button data-a="up" data-id="${esc(id)}" aria-label="أعلى" ${j?'':'disabled'}>▲</button><button data-a="down" data-id="${esc(id)}" aria-label="أسفل" ${j<ids.length-1?'':'disabled'}>▼</button></span></td><td><input data-f="name" data-id="${esc(id)}" value="${esc(m.name)}" maxlength="60" aria-label="الاسم"></td><td><input data-f="phone" data-id="${esc(id)}" value="${esc(m.phone||'')}" dir="ltr" inputmode="tel" maxlength="20" aria-label="الهاتف"></td><td><input type="number" data-f="amt" data-id="${esc(id)}" value="${(m.shares||1)*SHARE}" min="100" step="100" aria-label="المبلغ"></td><td><input type="number" data-f="payout" data-id="${esc(id)}" value="${Number(m.payout)>0?m.payout:''}" min="0" step="1" placeholder="${pool()}" aria-label="مبلغ الاستلام"></td><td>${m.uid?'مرتبط <button data-a="unlink" data-id="'+esc(id)+'">فك الربط</button>':'<span class="note">غير مرتبط</span>'}</td><td>${delArm===id?`<button class="p" data-a="del2" data-id="${esc(id)}">تأكيد الحذف</button> <button data-a="nodel">إلغاء</button>`:`<button data-a="del" data-id="${esc(id)}">حذف</button>`}</td></tr>`}).join('')+'</tbody></table></section>';
   return h}
 function vPyr(){
   const ids=orderedIds();if(!ids.length)return emptyM();
   const s=sched(),P=pool(),t=turns().length,n=base().n,full=Math.floor(n/t),rem=n%t,ci=rawIdx();
-  let h=`<h2>جدول الاستلام بنظام الهرم</h2><p class="note">قمة الهرم تستلم أولاً ثم تنزل الأدوار طبقة بعد طبقة، وتعود الدورة من القمة. كل سهم (١٠٠ ريال) يعطي صاحبه دوراً واحداً في كل دورة. غيّر الترتيب من تبويب الأعضاء.</p>`;
+  let h=`<h2>جدول الاستلام بنظام الهرم</h2><p class="note">قمة الهرم تستلم أولاً ثم تنزل الأدوار طبقة بعد طبقة، وتعود الدورة من القمة. كل سهم (١٠٠ ريال) يعطي صاحبه دوراً واحداً في كل دورة. غيّر الترتيب من تبويب الأعضاء. يمكنك تعديل مبلغ الاستلام لأي شهر من الجدول (الحقل المؤطّر بالمرجاني معدّل يدوياً).</p>`;
+  const tIn=P*n,tOut=s.reduce((a,_,i)=>a+payAt(i,s),0);
+  h+=`<div class="card ${tIn!==tOut?'warn':''}">مجموع التحويلات خلال المدة ${money(tIn)} · مجموع المبالغ المستلمة ${money(tOut)}${tIn!==tOut?` · الفارق ${money(Math.abs(tIn-tOut))} ${tOut>tIn?'زيادة في الاستلام عن المحصّل':'متبقٍ لدى الجمعية'}`:' · متوازن'}</div>`;
   h+=`<div class="card ${rem?'warn':''}">في كل دورة ${fmt(t)} دوراً. خلال ${fmt(n)} شهراً: ${fmt(full)} دورة كاملة${rem?` و${fmt(rem)} شهراً من دورة جديدة، فلن يتساوى ما يدفعه كل عضو مع ما يستلمه — راجع عمود «الصافي» في الكشف.`:'، فيتساوى ما يدفعه كل عضو مع ما يستلمه.'}</div>`;
   h+=`<table class="stack"><thead><tr><th class="n">#</th><th>الشهر</th><th>المستلم</th><th class="n">المبلغ</th><th>الحالة</th></tr></thead><tbody>`+s.map((id,i)=>{const k=mk(i),ok=ids.filter(x=>st(x,k)==='ok').length;
-    return `<tr class="${i===ci?'cur':''}"><td class="n">${fmt(i+1)}</td><td>${ml(i)}</td><td>${esc(members[id].name)}</td><td class="n">${money(P)}</td><td class="note">${i<=ci?`حوّل ${fmt(ok)} من ${fmt(ids.length)}`:'قادم'}</td></tr>`}).join('')+'</tbody></table>';
+    return `<tr class="${i===ci?'cur':''}"><td class="n">${fmt(i+1)}</td><td>${ml(i)}</td><td>${esc(members[id].name)}</td><td class="n"><input type="number" data-f="mpay" data-i="${i}" min="1" step="1" value="${payAt(i,s)}" aria-label="مبلغ استلام ${ml(i)}" style="${cfg.pay?.[k]?'border-color:var(--acc)':''}"></td><td class="note">${i<=ci?`حوّل ${fmt(ok)} من ${fmt(ids.length)}`:'قادم'}</td></tr>`}).join('')+'</tbody></table>';
   return h}
 function stats(id){const s=sched(),P=pool(),m=members[id],due=(m.shares||1)*SHARE,ci=rawIdx(),n=base().n;let paid=0,late=0,recv=0,tr=0,totR=0;
-  for(let i=0;i<n;i++){const o=m.ok?.[mk(i)];if(o)paid+=Number(o.amt)||due;else if(i<=ci)late+=due;if(s[i]===id){tr++;totR+=P;if(i<=ci)recv+=P}}
+  for(let i=0;i<n;i++){const o=m.ok?.[mk(i)];if(o)paid+=Number(o.amt)||due;else if(i<=ci)late+=due;if(s[i]===id){const a=payAt(i,s);tr++;totR+=a;if(i<=ci)recv+=a}}
   return {due,paid,late,recv,tr,totP:due*n,totR,net:totR-due*n}}
 function stmtRows(){const ids=orderedIds();
   if(stmt==='all')return [['العضو','المبلغ الشهري','المدفوع المؤكد','المتأخر','عدد الأدوار','استلم حتى الآن','إجمالي سيدفعه','إجمالي سيستلمه','الصافي'],...ids.map(id=>{const x=stats(id);return [members[id].name,x.due,x.paid,x.late,x.tr,x.recv,x.totP,x.totR,x.net]})];
   const m=members[stmt],s=sched(),P=pool(),due=(m.shares||1)*SHARE;
-  return [['الشهر','المطلوب','الحالة','تاريخ التأكيد','الاستلام'],...s.map((x,i)=>{const k=mk(i),o=m.ok?.[k];return [ml(i),due,LBL[st(stmt,k)],o?.at?new Date(o.at).toLocaleDateString('ar-EG'):'',x===stmt?P:'']})]}
+  return [['الشهر','المطلوب','الحالة','تاريخ التأكيد','الاستلام'],...s.map((x,i)=>{const k=mk(i),o=m.ok?.[k];return [ml(i),due,LBL[st(stmt,k)],o?.at?new Date(o.at).toLocaleDateString('ar-EG'):'',x===stmt?payAt(i,s):'']})]}
 function vStmt(){
   const ids=orderedIds();if(!ids.length)return emptyM();if(stmt!=='all'&&!members[stmt])stmt='all';
   const rows=stmtRows(),hd=rows[0],isN=j=>stmt==='all'?j>0:(j===1||j===4);
@@ -305,8 +309,8 @@ function renderMem(){
     view.innerHTML=`<h2>بياناتك</h2><form id="joinF" class="grid form"><label>اسمك<input name="n" required maxlength="60"></label><label>رقم هاتفك لاستلام التحويلات<input name="p" dir="ltr" inputmode="tel" required maxlength="20" placeholder="9xxxxxxx"></label><button class="p">إرسال طلب الانضمام</button></form><p class="note">يصل طلبك إلى مدير الجمعية ليضيفك ويحدد مبلغك ودورك.</p>`;return}
   const n=base().n,i=curIdx(),s=P?.sched||[],r=s[i]||{},me=mine.turns.includes(i);
   const myS=j=>myPay?.proofs?.[mk(j)]&&mine.st[j]!=='ok'?'proof':(mine.st[j]||'due');
-  const nt=mine.turns.find(j=>j>=rawIdx());
-  $('#when').textContent=ml(i);$('#h1').textContent=me?`دورك في الاستلام: ${money(mine.pool)}`:`حوّل ${money(mine.due)} إلى ${r.n||'—'}`;
+  const nt=mine.turns.find(j=>j>=rawIdx());const amt=j=>Number(mine.amts?.[j])||mine.pool;
+  $('#when').textContent=ml(i);$('#h1').textContent=me?`دورك في الاستلام: ${money(amt(i))}`:`حوّل ${money(mine.due)} إلى ${r.n||'—'}`;
   $('#figs').innerHTML=figs([[fmt(mine.shares),'سهماً'],[money(mine.due),'حصتي الشهرية'],[nt!=null?ml(nt):'—','دوري القادم في الاستلام'],[LBL[myS(i)],'حالة هذا الشهر']]);
   $('#pic').innerHTML='<div class="cal" aria-label="تقويم أشهر الجمعية">'+Array.from({length:Math.ceil(n/12)},(_,y)=>`<div class="yr"><b>${yr(Number(mk(y*12).slice(0,4)))}</b>`+Array.from({length:12},(_,m)=>{const j=y*12+m;if(j>=n)return '<span></span>';const x=myS(j),cls=(x==='ok'?'ok':x==='proof'?'proof':j<=rawIdx()?'due':'')+(j===i?' now':'')+(mine.turns.includes(j)?' turn':'');return `<span class="cell ${cls}" title="${ml(j)}">${fmt(Number(mk(j).slice(5)))}</span>`}).join('')+'</div>').join('')+'</div><div class="legend"><span><i style="background:var(--mint)"></i>مؤكد</span><span><i style="background:#fff"></i>بانتظار التأكيد</span><span><i style="background:var(--acc)"></i>مستحق</span><span><b style="color:#ffd166">★</b> شهر استلامك</span></div>';
   if(upM==null)upM=i;
@@ -316,7 +320,7 @@ function renderMem(){
   ${myPay?.proofs?.[mk(upM)]?`<p>${link(myPay.proofs[mk(upM)],'عرض الإثبات المرفق لشهر '+ml(upM))}</p>`:''}
   ${nx?.n?`<p class="note">الشهر القادم (${ml(i+1)}) يستلم: ${esc(nx.n)}</p>`:''}</section>
   <section><div class="row bar"><h2>كشفي</h2><button data-a="mycsv">تنزيل كشفي</button></div><p class="note">أكّد المدير ${fmt(mine.st.filter(x=>x==='ok').length)} من ${fmt(n)} شهراً.</p>
-  <div class="scroll"><table><thead><tr><th>الشهر</th><th class="n">المطلوب</th><th>الحالة</th><th>الإثبات</th><th>ملاحظة</th></tr></thead><tbody>${Array.from({length:n},(_,j)=>`<tr class="${j===i?'cur':''}"><td>${ml(j)}</td><td class="n">${money(mine.due)}</td><td>${j<=rawIdx()||myS(j)!=='due'?pill(myS(j)):'<span class="note">قادم</span>'}</td><td>${myPay?.proofs?.[mk(j)]?link(myPay.proofs[mk(j)],'عرض'):''}</td><td>${mine.turns.includes(j)?'استلامك: '+money(mine.pool):''}</td></tr>`).join('')}</tbody></table></div></section>`;
+  <div class="scroll"><table><thead><tr><th>الشهر</th><th class="n">المطلوب</th><th>الحالة</th><th>الإثبات</th><th>ملاحظة</th></tr></thead><tbody>${Array.from({length:n},(_,j)=>`<tr class="${j===i?'cur':''}"><td>${ml(j)}</td><td class="n">${money(mine.due)}</td><td>${j<=rawIdx()||myS(j)!=='due'?pill(myS(j)):'<span class="note">قادم</span>'}</td><td>${myPay?.proofs?.[mk(j)]?link(myPay.proofs[mk(j)],'عرض'):''}</td><td>${mine.turns.includes(j)?'استلامك: '+money(amt(j)):''}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
 
 /* ---- events ---- */
@@ -333,10 +337,11 @@ view.addEventListener('click',async e=>{
   else if(a==='up'||a==='down'){await move(id,a==='up'?-1:1);return}
   else if(a==='del')delArm=id;else if(a==='nodel')delArm=null;
   else if(a==='del2'){await delMember(id);return}
+  else if(a==='mreset'){const p={...cfg.pay};delete p[mk(+b.dataset.i)];await saveCfg({pay:p});return}
   else if(a==='unlink'){await w(db.doc('members/'+id).update({uid:''}));return}
   else if(a==='acc'){const p=pays[b.dataset.u];await addMember(String(p?.name||'عضو').slice(0,60),String(p?.phone||'').slice(0,20),SHARE,b.dataset.u);return}
   else if(a==='csv'){await saveCsv(stmt==='all'?'kashf-jamiya.csv':'kashf-member.csv',stmtRows());return}
-  else if(a==='mycsv'){await saveCsv('kashfi.csv',[['الشهر','المطلوب','الحالة','ملاحظة'],...Array.from({length:n},(_,j)=>[ml(j),mine.due,LBL[mine.st[j]||'due'],mine.turns.includes(j)?'استلام '+mine.pool:''])]);return}
+  else if(a==='mycsv'){await saveCsv('kashfi.csv',[['الشهر','المطلوب','الحالة','ملاحظة'],...Array.from({length:n},(_,j)=>[ml(j),mine.due,LBL[mine.st[j]||'due'],mine.turns.includes(j)?'استلام '+(Number(mine.amts?.[j])||mine.pool):''])]);return}
   render()});
 view.addEventListener('change',async e=>{const t=e.target,id=t.dataset.id,f=t.dataset.f;
   if(t.dataset.up){const fl=t.files[0];t.value='';await upload(fl,t.dataset.up,mk(sel));return}
@@ -345,6 +350,8 @@ view.addEventListener('change',async e=>{const t=e.target,id=t.dataset.id,f=t.da
   if(t.name==='upm'){upM=Number(t.value);t.blur();render();return}
   if(t.dataset.link){if(t.value)await w(db.doc('members/'+t.value).update({uid:t.dataset.link}));return}
   if(f==='name'||f==='phone'){const v=t.value.trim();if(f==='name'&&!v){t.value=members[id].name;return}await w(db.doc('members/'+id).update({[f]:v}));return}
+  if(f==='mpay'){const i=+t.dataset.i,v=t.value.trim(),p={...cfg.pay};if(v===''){delete p[mk(i)]}else{const x=Number(v);if(!(x>0&&x<=1e7)){toast('أدخل مبلغاً صحيحاً');t.value=payAt(i);return}p[mk(i)]=Math.round(x)}await saveCfg({pay:p});toast('حُفظ مبلغ استلام '+ml(i));return}
+  if(f==='payout'){const v=t.value.trim(),x=v===''?0:Number(v);if(!(x>=0&&x<=1e7)){toast('أدخل مبلغاً صحيحاً');t.value=members[id].payout||'';return}await w(db.doc('members/'+id).update({payout:Math.round(x)}));return}
   if(f==='amt'){const v=Number(t.value);if(!(v>=SHARE&&v%SHARE===0)){toast('المبلغ يجب أن يكون من مضاعفات ١٠٠ ريال، لأن قيمة السهم ثابتة');t.value=(members[id].shares||1)*SHARE;return}await w(db.doc('members/'+id).update({shares:v/SHARE}));return}
   const s=t.dataset.s;if(s){const v=t.value.trim();
     if(s==='name'&&v)await saveCfg({name:v.slice(0,60)});
