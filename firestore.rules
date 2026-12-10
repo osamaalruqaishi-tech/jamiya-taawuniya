@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(me())); }
+
+    // أول مستخدم يضغط «أنا مدير الجمعية» يصبح المدير، ولا يتكرر ذلك
+    match /meta/bootstrap {
+      allow read: if signedIn();
+      allow create: if signedIn() && existsAfter(/databases/$(database)/documents/admins/$(me()));
+    }
+    match /admins/{uid} {
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow create: if isAdmin()
+        || (signedIn() && me() == uid
+            && !exists(/databases/$(database)/documents/meta/bootstrap)
+            && existsAfter(/databases/$(database)/documents/meta/bootstrap));
+      allow update: if isAdmin();
+      allow delete: if isAdmin() && me() != uid;
+    }
+
+    // بيانات الجمعية والأعضاء والمبالغ: للمدير فقط
+    match /config/{d}  { allow read, write: if isAdmin(); }
+    match /members/{d} { allow read, write: if isAdmin(); }
+
+    // مستلم كل شهر واسمه ورقمه (بلا مبالغ): للأعضاء المضافين فقط
+    match /pub/{d} {
+      allow read: if isAdmin() || (signedIn() && exists(/databases/$(database)/documents/mine/$(me())));
+      allow write: if isAdmin();
+    }
+    // حصة العضو ودوره ومبلغ استلامه: يقرؤها العضو نفسه فقط، ويكتبها المدير
+    match /mine/{uid} {
+      allow read: if isAdmin() || (signedIn() && me() == uid);
+      allow write: if isAdmin();
+    }
+    // طلب الانضمام وقائمة إثباتات العضو: يكتبها العضو لنفسه
+    match /pay/{uid} {
+      allow read, write: if isAdmin() || (signedIn() && me() == uid);
+    }
+    // صور وملفات إثباتات التحويل
+    match /proofs/{pid} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == me());
+      allow create, update: if isAdmin()
+        || (signedIn() && request.resource.data.uid == me() && pid.matches(me() + '__.+'));
+      allow delete: if isAdmin();
+    }
+  }
+}
